@@ -1,359 +1,203 @@
-<img width="985" height="661" alt="image" src="https://github.com/user-attachments/assets/38dc8b3c-546f-4bcb-b46f-1116aec2ae8e" />
+﻿# Polymarket Copy Trading Bot (TypeScript)
 
-
-# Polymarket Copy Trading Bot
-
-A **production-grade, real-time copy trading system** for **Polymarket**, designed to automatically mirror trades from selected wallets with high reliability, low latency, and robust risk controls. Built in **TypeScript** with **Node.js**, the bot integrates directly with Polymarket's **Central Limit Order Book (CLOB)** API for institutional-level execution.
-
+A polling-based Polymarket position monitor with optional copy-trading.
 
 ## Overview
+This project connects to Polymarket APIs and does two things:
 
-The Polymarket Copy Trading Bot continuously monitors target wallets and replicates their trading activity according to configurable risk parameters. It is designed for **professional deployment**, supporting automated trade execution, precise order handling, and comprehensive logging.
+- **Account monitoring:** Polls active positions for a target account and prints a concise status view.
+- **Copy trading (optional):** When the target account opens a position, the bot places a corresponding **BUY** order. When the target position disappears, it places a **SELL** order to close.
 
-### Core Capabilities
+Order execution uses Polymarket's CLOB via `@polymarket/clob-client`.
 
-* **Real-Time Trade Monitoring** – Continuously fetches and processes trades from target wallets
-* **Automatic Trade Execution** – Mirrors buy/sell/merge operations with intelligent position matching
-* **Advanced Risk Management** – Balance-based position sizing and retry mechanisms
-* **Flexible Order Execution** – Supports FOK (Fill-or-Kill) order types
-* **MongoDB Integration** – Persistent tracking of trades and positions
-* **Multi-Outcome Compatibility** – Works seamlessly with binary and multi-outcome markets
+## What this repo does (and does not do)
 
----
+### Implemented
+- Polling-based monitoring of a single `TARGET_ADDRESS`
+- Optional copy-trading controlled by `COPY_TRADING_ENABLED`
+- Dry-run mode (`DRY_RUN=true`) to simulate order decisions without posting orders
+- Guardrails for position/trade sizing (min/max USD thresholds)
 
+### Not currently implemented
+- Mempool monitoring / frontrunning / MEV
+- Arbitrage trading
+- WebSocket-based updates (the codebase has an `enableWebSocket` option, but it is not implemented)
+- Persistence for de-duplication across restarts (e.g., MongoDB)
+- Mempool-based transaction targeting
+- Enforced slippage tolerance in order parameters (the variable is wired through config, but not applied to the posted order)
 
->  **Past performance does not guarantee future results.** Trading prediction markets involves significant risk. Use responsibly and only with capital you can afford to lose.
+## Prerequisites
+- Node.js 18+
+- A Polygon wallet private key (only required for copy trading)
 
----
+## Setup
+1. Install dependencies:
 
-## System Architecture
+   ```bash
+   npm install
+   ```
 
-### Technology Stack
+2. Create a `.env` file.
 
-* **Runtime**: Node.js 18+
-* **Language**: TypeScript (v5.7+)
-* **Blockchain**: Polygon (Ethereum-compatible L2)
-* **Web3**: Ethers.js v5
-* **Database**: MongoDB
-* **APIs**:
-  * `@polymarket/clob-client` - Polymarket CLOB trading client
-  * Polymarket Data API - For fetching activities and positions
-* **Utilities**: Axios, Mongoose, Ora (spinners)
+   You can base it on `.env.example` if it exists, or use the example below.
 
-### High-Level Flow
+3. Run in development mode:
 
-```
-Polymarket Data API (HTTP Polling)
-        ↓
-Trade Monitor (Fetches & Validates Trades)
-        ↓
-MongoDB (Stores Trade History)
-        ↓
-Trade Executor (Reads Pending Trades)
-        ↓
-Position Analysis (Compares Wallets)
-        ↓
-CLOB Client (Executes Orders)
-        ↓
-Order Execution (Buy/Sell/Merge Strategies)
-```
+   ```bash
+   npm run dev
+   ```
 
----
+## Environment Variables
 
-## Installation
+### Required
+- `TARGET_ADDRESS` (string): Address to monitor and (optionally) copy-trade
 
-### Prerequisites
+### Copy trading (optional)
+- `COPY_TRADING_ENABLED` (`true`/`false`): Set to `true` to enable copy trading
+- `PRIVATE_KEY` (string): Required when `COPY_TRADING_ENABLED=true`
 
-* **Node.js** 18+ and **npm**
-* **MongoDB** (running locally or remote)
-* **Polygon Wallet** funded with USDC
-* **Polymarket Account** with API access
+### Tuning
+- `POLL_INTERVAL` (milliseconds, default: `2000`)
+- `DRY_RUN` (`true`/`false`, default: `false`): If enabled, the bot simulates order execution.
+- `POSITION_SIZE_MULTIPLIER` (default: `1.0`)
+- `MAX_POSITION_SIZE` (default: `10000`): USD cap used as a guardrail
+- `MAX_TRADE_SIZE` (default: `5000`): USD cap used as a guardrail
+- `MIN_TRADE_SIZE` (default: `1`): USD minimum to execute a trade
+- `SLIPPAGE_TOLERANCE` (default: `1.0`): Reserved/wired but not enforced in the current order parameters
+- `DEBUG` (`true`/`false`, optional): Enables additional logging in API client code
 
-### Setup Steps
-
-1. **Clone the repository:**
-
-
-2. **Install dependencies:**
-```bash
-npm install
-```
-
-3. **Create environment configuration:**
-
-Create a `.env` file in the root directory:
+### Example `.env`
 
 ```env
-# Target user wallet address to copy trades from
-USER_ADDRESS=0xYourTargetWalletAddress
+TARGET_ADDRESS=0x1234567890123456789012345678901234567890
 
-# Your wallet address (proxy wallet) that will execute trades
-PROXY_WALLET=0xYourProxyWalletAddress
+# Enable copy trading (monitoring works even when false)
+COPY_TRADING_ENABLED=false
 
-# Private key of your proxy wallet (64 hex characters, NO 0x prefix)
-PRIVATE_KEY=your_private_key_here
+# Required only when COPY_TRADING_ENABLED=true
+PRIVATE_KEY=0xYourPrivateKeyHere
 
-# Polymarket CLOB API URLs
-CLOB_HTTP_URL=https://clob.polymarket.com
-CLOB_WS_URL=wss://clob-ws.polymarket.com
+# Execution controls
+DRY_RUN=true
+POLL_INTERVAL=2000
 
-# MongoDB connection string
-MONGO_URI=mongodb://localhost:27017/polymarket_copytrading
+# Sizing controls (USD-based)
+POSITION_SIZE_MULTIPLIER=1.0
+MAX_POSITION_SIZE=10000
+MAX_TRADE_SIZE=5000
+MIN_TRADE_SIZE=1
 
-# Polygon RPC URL (for checking balances)
-RPC_URL=https://polygon-rpc.com
+# Wired config (not enforced in current order params)
+SLIPPAGE_TOLERANCE=1.0
 
-# USDC contract address on Polygon
-USDC_CONTRACT_ADDRESS=0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174
-
-# Optional: Configuration defaults
-FETCH_INTERVAL=1
-TOO_OLD_TIMESTAMP=24
-RETRY_LIMIT=3
+# Optional
+DEBUG=false
 ```
 
-4. **Start MongoDB:**
-```bash
-# Windows
-net start MongoDB
+## Run Modes
 
-# Linux/Mac
-sudo systemctl start mongod
-# or
-mongod
-```
-
-5. **Start the bot:**
-```bash
-# Development mode (with ts-node)
-npm run dev
-
-# Or build and run
-npm run build
-npm start
-```
-
-On first launch, API credentials are automatically created/derived from your wallet.
-
----
-
-## ⚙️ Configuration Reference
-
-| Variable              | Description                                    | Required |
-| --------------------- | ---------------------------------------------- | -------- |
-| `USER_ADDRESS`        | Target wallet address to copy trades from      | Yes      |
-| `PROXY_WALLET`        | Your wallet address that executes trades       | Yes      |
-| `PRIVATE_KEY`         | Your wallet private key (64 hex, no 0x)        | Yes      |
-| `CLOB_HTTP_URL`       | Polymarket CLOB HTTP API endpoint              | Yes      |
-| `CLOB_WS_URL`         | Polymarket WebSocket endpoint                  | Yes      |
-| `MONGO_URI`           | MongoDB connection string                      | Yes      |
-| `RPC_URL`             | Polygon RPC endpoint                           | Yes      |
-| `USDC_CONTRACT_ADDRESS` | USDC token contract on Polygon              | Yes      |
-| `FETCH_INTERVAL`      | Trade monitoring interval (seconds)             | No (default: 1) |
-| `TOO_OLD_TIMESTAMP`   | Ignore trades older than X hours                | No (default: 24) |
-| `RETRY_LIMIT`         | Maximum retry attempts for failed trades        | No (default: 3) |
-
----
-
-## Usage
-
-### Start Copy Trading
+### Monitoring only
+Set `COPY_TRADING_ENABLED=false` (default behavior) and run:
 
 ```bash
 npm run dev
 ```
 
-The bot will:
+### Copy trading dry run
+Set `COPY_TRADING_ENABLED=true` and `DRY_RUN=true`, then run:
 
-1. Connect to MongoDB
-2. Initialize CLOB client and create/derive API keys
-3. Start trade monitor (fetches trades every X seconds)
-4. Start trade executor (processes pending trades)
-5. Monitor target wallet and execute copy trades automatically
-
-### Expected Output
-
-When running successfully, you should see:
-```
-MongoDB connected
-Target User Wallet address is: 0x...
-My Wallet address is: 0x...
-API Key created/derived
-Trade Monitor is running every 1 seconds
-Executing Copy Trading
-Waiting for new transactions...
+```bash
+npm run dev
 ```
 
-### Trade Execution Flow
+The bot will show what BUY/SELL orders it *would* post.
 
-1. **Monitor**: Fetches user activities from Polymarket API
-2. **Filter**: Identifies new TRADE type activities
-3. **Store**: Saves new trades to MongoDB
-4. **Execute**: Reads pending trades and determines action (buy/sell/merge)
-5. **Match**: Compares positions between target wallet and your wallet
-6. **Trade**: Executes orders via CLOB client
-7. **Update**: Marks trades as processed in database
+### Live copy trading
+After validating behavior in dry run, set `DRY_RUN=false` and run:
 
----
+```bash
+npm run dev
+```
 
-## Execution Logic
+## Copy Trading Behavior
 
-### Trade Lifecycle
+When `COPY_TRADING_ENABLED=true`, the bot wraps the account monitor and performs the following loop:
 
-1. **Fetch Activities**: Monitor target wallet via Polymarket Data API
-2. **Filter Trades**: Identify TRADE type activities only
-3. **Check Duplicates**: Verify trade hasn't been processed before
-4. **Validate Timestamp**: Ignore trades older than configured threshold
-5. **Save to Database**: Store new trades in MongoDB
-6. **Read Pending Trades**: Query database for unprocessed trades
-7. **Fetch Positions**: Get current positions for both wallets
-8. **Get Balances**: Check USDC balances for both wallets
-9. **Determine Condition**: Decide on buy/sell/merge based on positions
-10. **Execute Order**: Place order via CLOB client using appropriate strategy
-11. **Update Status**: Mark trade as processed in database
+1. Poll the target account’s **active positions** at `POLL_INTERVAL`.
+2. Compare the newly fetched open positions against the previous snapshot.
+3. For each **newly observed open position**, submit a **CLOB BUY** order.
+4. For each **position that disappears** from the target snapshot, submit a **CLOB SELL** order to close.
 
-### Trading Strategies
+### Order sizing and guardrails
 
-* **Buy Strategy**: When target wallet buys, calculate position size based on balance ratio
-* **Sell Strategy**: When target wallet sells, match the sell proportionally
-* **Merge Strategy**: When target wallet closes position but you still hold, sell your position
-* **Error Handling**: Retry failed orders up to RETRY_LIMIT, then mark as failed
+For BUY/SELL execution, the bot uses the target position’s `quantity` and `price` to compute a USD value and applies your risk controls:
 
----
+- `tradeQuantity = position.quantity * POSITION_SIZE_MULTIPLIER`
+- `tradeValue = tradeQuantity * position.price`
+- Execute only if:
+  - `tradeValue >= MIN_TRADE_SIZE`
+  - `tradeValue <= MAX_TRADE_SIZE`
+  - `position.value * POSITION_SIZE_MULTIPLIER <= MAX_POSITION_SIZE`
+
+### Important limitations
+
+- State is kept **in memory only**. If you restart the process, it will treat currently-open positions as “new” and may re-submit BUY orders (and will not reliably know which positions it previously opened). Run a dry test first and consider external operational controls.
+- `SLIPPAGE_TOLERANCE` is wired into configuration, but is **not applied to the current posted order parameters** in this version.
+- `enableWebSocket` exists as an option name in the code, but monitoring is currently implemented as **polling**.
+
+## What You’ll See While Running
+
+### Account monitoring output
+
+The account monitor prints a formatted view with a timestamp and a list of up to 10 open positions, including:
+
+- outcome name
+- share quantity
+- current price
+- market question (truncated for readability)
+
+### Copy trading logging
+
+When new positions are detected, logs show the intended BUY action (or a simulated action in `DRY_RUN`). When positions close on the target, logs show SELL actions as the bot attempts to close corresponding positions on your wallet.
 
 ## Project Structure
 
-```
-src/
- ├── index.ts                 # Main entry point
- ├── config/
- │   ├── db.ts                # MongoDB connection
- │   └── env.ts               # Environment variables
- ├── services/
- │   ├── tradeMonitor.ts      # Monitors target wallet trades
- │   ├── tradeExecutor.ts     # Executes copy trades
- │   └── createClobClient.ts # Alternative CLOB client (unused)
- ├── utils/
- │   ├── createClobClient.ts  # CLOB client initialization
- │   ├── fetchData.ts         # HTTP data fetching
- │   ├── getMyBalance.ts      # USDC balance checker
- │   ├── postOrder.ts         # Order execution logic
- │   └── spinner.ts           # Terminal spinner
- ├── models/
- │   └── userHistory.ts       # MongoDB schemas
- ├── interfaces/
- │   └── User.ts              # TypeScript interfaces
- └── test/
-     └── test.ts              # Test utilities
-```
+- `src/index.ts`: Entry point. Loads `dotenv`, validates `TARGET_ADDRESS`, optionally validates `PRIVATE_KEY`, then starts either the monitor-only mode or copy-trading mode.
+- `src/api/polymarket-client.ts`: Fetches user positions from Polymarket’s Data API and normalizes market/position fields.
+- `src/monitor/account-monitor.ts`: Poll-based monitor that detects changes in open positions and renders formatted status output.
+- `src/trading/copy-trading-monitor.ts`: Compares snapshots and coordinates BUY/SELL execution.
+- `src/trading/trade-executor.ts`: Creates the wallet + CLOB client and posts orders (or simulates in `DRY_RUN`).
 
----
+## Available NPM Scripts
 
-##  Logging & Monitoring
+- `npm run dev`: Run directly from TypeScript (`ts-node src/index.ts`)
+- `npm run watch`: TypeScript compile in watch mode (`tsc --watch`)
+- `npm run build`: Build to `dist/` (`tsc`)
+- `npm start`: Run the compiled bot (`node dist/index.js`)
 
-* Trade detection and execution
-* Balance and allowance checks
-* Redemption outcomes
-* Structured logs for debugging and audits
+## Build & Production
+- Build TypeScript:
 
-Log levels: `info`, `success`, `warning`, `error`
+  ```bash
+  npm run build
+  ```
 
----
+- Start production build:
 
-##  Risk Disclosure
+  ```bash
+  npm start
+  ```
 
-* Copy trading amplifies both profits and losses
-* Liquidity and slippage risks apply
-* Gas fees incurred on every transaction
-* WebSocket or API outages may impact execution
-
-**Best Practices**:
-
-* Start with low multipliers
-* Enforce strict max order sizes
-* Monitor balances regularly
-* Test using dry-run modes
-
----
-
-## 🛠️ Development
-
-```bash
-# Type check
-npm run build
-
-# Run in development mode
-npm run dev
-
-# Lint code
-npm run lint
-
-# Fix linting issues
-npm run lint:fix
-
-# Format code
-npm run format
-```
-
----
-
-## Strategy Development Story
-
-This copy trading bot was developed as part of a comprehensive Polymarket trading strategy system. Development began in **December 2025**, focusing on automated trade execution and position management.
-
-### Key Features
-
-* Real-time trade monitoring and execution
-* Intelligent position matching and sizing
-* Automatic retry mechanisms for failed orders
-* MongoDB-based trade history tracking
-* Support for multiple market types
-
----
-
-## Contact & Support
-
-For deployment support, custom integrations, or professional inquiries:
-
-
----
+## Safety Notes
+- Do **not** commit your `.env` file (it is ignored by `.gitignore`).
+- Test with `DRY_RUN=true` before enabling live trading.
+- Double-check your sizing guardrails (`MIN_TRADE_SIZE`, `MAX_TRADE_SIZE`, `MAX_POSITION_SIZE`).
 
 ## Troubleshooting
-
-### Common Issues
-
-1. **"USER_ADDRESS is not defined"**
-   - Check your `.env` file exists and has all required variables
-
-2. **"MongoDB connection error"**
-   - Ensure MongoDB is running
-   - Verify `MONGO_URI` is correct
-
-3. **"Cannot find module '@polymarket/clob-client'"**
-   - Run `npm install` to install dependencies
-
-4. **"invalid hexlify value"**
-   - Check `PRIVATE_KEY` is 64 hex characters without `0x` prefix
-
-5. **"API Key creation failed"**
-   - Verify `PRIVATE_KEY` matches `PROXY_WALLET`
-   - Ensure wallet has proper permissions
-
-### Testing
-
-Before running in production:
-1. Monitor first few trades carefully
-2. Verify MongoDB is storing trades correctly
-3. Check order execution logs
-
----
+- **Invalid `PRIVATE_KEY`:** The bot validates that the key is not missing or a placeholder.
+- **API errors / timeouts:** Enable `DEBUG=true` for more logging; verify network access to Polymarket endpoints.
+- **No positions detected:** Confirm `TARGET_ADDRESS` has active positions.
 
 ## License
+MIT (per `package.json`)
 
-ISC
-
----
-
-**Disclaimer**: This software is provided as-is without warranties. Trading prediction markets involves substantial risk. Use responsibly and only with capital you can afford to lose. Past performance does not guarantee future results.
-
-### https://t.me/mistkail
