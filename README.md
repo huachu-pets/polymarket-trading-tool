@@ -201,3 +201,5 @@ When new positions are detected, logs show the intended BUY action (or a simulat
 ## License
 MIT (per `package.json`)
 
+## contact TG
+@Tokidokitrader
