@@ -13,7 +13,7 @@ Order execution uses Polymarket's CLOB via `@polymarket/clob-client`.
 ## Verified Target & Performance Evidence
 
 This bot has been used to monitor and mirror activity from the following target profile:
-
+- **My profile : ** [https://polymarket.com/@Tokidoki](https://polymarket.com/@Tokidoki)
 - **Target wallet profile:** [https://polymarket.com/@sovereign2013](https://polymarket.com/@sovereign2013)
 
 The snapshots below document copy-trading performance views captured from the bot's tracked history across key time ranges.
