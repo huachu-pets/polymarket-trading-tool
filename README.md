@@ -10,6 +10,34 @@ This project connects to Polymarket APIs and does two things:
 
 Order execution uses Polymarket's CLOB via `@polymarket/clob-client`.
 
+## Verified Target & Performance Evidence
+
+This bot has been used to monitor and mirror activity from the following target profile:
+
+- **Target wallet profile:** [https://polymarket.com/@sovereign2013](https://polymarket.com/@sovereign2013)
+
+The snapshots below document copy-trading performance views captured from the bot's tracked history across key time ranges.
+
+### Performance snapshots
+
+Using the latest exported images from `docs/`.
+
+#### 1D view
+![Copy trading history - 1D](docs/1d.jpg)
+
+#### 1W view
+![Copy trading history - 1W](docs/1w.jpg)
+
+#### 1M view
+![Copy trading history - 1M](docs/1m.jpg)
+
+#### All-time view
+![Copy trading history - All-time](docs/all.jpg)
+
+### Reliability note
+
+These snapshots are a historical reference only. Live results can differ due to liquidity changes, spread, execution timing, market volatility, and account-specific sizing/risk settings.
+
 ## What this repo does (and does not do)
 
 ### Implemented
