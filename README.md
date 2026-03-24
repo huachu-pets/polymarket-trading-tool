@@ -13,15 +13,10 @@ Order execution uses Polymarket's CLOB via `@polymarket/clob-client`.
 ## Verified Target & Performance Evidence
 
 This bot has been used to monitor and mirror activity from the following target profile:
-- **My profile : ** [https://polymarket.com/@Tokidoki](https://polymarket.com/@Tokidoki)
+- **My profile :** [https://polymarket.com/@Tokidoki](https://polymarket.com/@Tokidoki)
 - **Target wallet profile:** [https://polymarket.com/@sovereign2013](https://polymarket.com/@sovereign2013)
 
-The snapshots below document copy-trading performance views captured from the bot's tracked history across key time ranges.
-
-### Performance snapshots
-
-Using the latest exported images from `docs/`.
-
+### My trading history
 #### 1D view
 ![Copy trading history - 1D](docs/1d.jpg)
 
@@ -34,25 +29,11 @@ Using the latest exported images from `docs/`.
 #### All-time view
 ![Copy trading history - All-time](docs/all.jpg)
 
-### Reliability note
-
-These snapshots are a historical reference only. Live results can differ due to liquidity changes, spread, execution timing, market volatility, and account-specific sizing/risk settings.
-
-## What this repo does (and does not do)
-
 ### Implemented
 - Polling-based monitoring of a single `TARGET_ADDRESS`
 - Optional copy-trading controlled by `COPY_TRADING_ENABLED`
 - Dry-run mode (`DRY_RUN=true`) to simulate order decisions without posting orders
 - Guardrails for position/trade sizing (min/max USD thresholds)
-
-### Not currently implemented
-- Mempool monitoring / frontrunning / MEV
-- Arbitrage trading
-- WebSocket-based updates (the codebase has an `enableWebSocket` option, but it is not implemented)
-- Persistence for de-duplication across restarts (e.g., MongoDB)
-- Mempool-based transaction targeting
-- Enforced slippage tolerance in order parameters (the variable is wired through config, but not applied to the posted order)
 
 ## Prerequisites
 - Node.js 18+
