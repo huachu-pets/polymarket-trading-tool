@@ -1,6 +1,6 @@
 ﻿# Polymarket Copy Trading Bot (TypeScript)
 
-A polling-based Polymarket position monitor with optional copy-trading.
+A TypeScript bot for monitoring a target Polymarket account and optionally mirroring its trades.
 
 ## Overview
 This project connects to Polymarket APIs and does two things:
@@ -12,11 +12,11 @@ Order execution uses Polymarket's CLOB via `@polymarket/clob-client`.
 
 ## Verified Target & Performance Evidence
 
-This bot has been used to monitor and mirror activity from the following target profile:
-- **My profile :** [https://polymarket.com/@Tokidoki](https://polymarket.com/@Tokidoki)
+This bot has been used to monitor and mirror activity from the following profiles:
+- **My profile:** [https://polymarket.com/@Tokidoki](https://polymarket.com/@Tokidoki)
 - **Target wallet profile:** [https://polymarket.com/@sovereign2013](https://polymarket.com/@sovereign2013)
 
-### My trading history
+### Trading history snapshots
 #### 1D view
 ![Copy trading history - 1D](docs/1d.jpg)
 
@@ -29,7 +29,7 @@ This bot has been used to monitor and mirror activity from the following target 
 #### All-time view
 ![Copy trading history - All-time](docs/all.jpg)
 
-### Implemented
+### Features
 - Polling-based monitoring of a single `TARGET_ADDRESS`
 - Optional copy-trading controlled by `COPY_TRADING_ENABLED`
 - Dry-run mode (`DRY_RUN=true`) to simulate order decisions without posting orders
@@ -46,11 +46,11 @@ This bot has been used to monitor and mirror activity from the following target 
    npm install
    ```
 
-2. Create a `.env` file.
+2. Create a `.env` file:
 
    You can base it on `.env.example` if it exists, or use the example below.
 
-3. Run in development mode:
+3. Start in development mode:
 
    ```bash
    npm run dev
@@ -112,14 +112,14 @@ Set `COPY_TRADING_ENABLED=false` (default behavior) and run:
 npm run dev
 ```
 
-### Copy trading dry run
+### Copy-trading dry run
 Set `COPY_TRADING_ENABLED=true` and `DRY_RUN=true`, then run:
 
 ```bash
 npm run dev
 ```
 
-The bot will show what BUY/SELL orders it *would* post.
+The bot will show what BUY/SELL orders it *would* post without sending live orders.
 
 ### Live copy trading
 After validating behavior in dry run, set `DRY_RUN=false` and run:
@@ -128,7 +128,7 @@ After validating behavior in dry run, set `DRY_RUN=false` and run:
 npm run dev
 ```
 
-## Copy Trading Behavior
+## Copy-Trading Behavior
 
 When `COPY_TRADING_ENABLED=true`, the bot wraps the account monitor and performs the following loop:
 
@@ -150,7 +150,7 @@ For BUY/SELL execution, the bot uses the target position’s `quantity` and `pri
 
 ### Important limitations
 
-- State is kept **in memory only**. If you restart the process, it will treat currently-open positions as “new” and may re-submit BUY orders (and will not reliably know which positions it previously opened). Run a dry test first and consider external operational controls.
+- State is kept **in memory only**. If you restart the process, it treats currently open positions as "new" and may re-submit BUY orders (and will not reliably know which positions it previously opened). Run a dry test first and consider external operational controls.
 - `SLIPPAGE_TOLERANCE` is wired into configuration, but is **not applied to the current posted order parameters** in this version.
 - `enableWebSocket` exists as an option name in the code, but monitoring is currently implemented as **polling**.
 
@@ -165,7 +165,7 @@ The account monitor prints a formatted view with a timestamp and a list of up to
 - current price
 - market question (truncated for readability)
 
-### Copy trading logging
+### Copy-trading logging
 
 When new positions are detected, logs show the intended BUY action (or a simulated action in `DRY_RUN`). When positions close on the target, logs show SELL actions as the bot attempts to close corresponding positions on your wallet.
 
@@ -210,5 +210,5 @@ When new positions are detected, logs show the intended BUY action (or a simulat
 ## License
 MIT (per `package.json`)
 
-## contact TG
+## Contact
 @Tokidokitrader
