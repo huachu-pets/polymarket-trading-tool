@@ -21,7 +21,7 @@
     "blockchain",
     "prediction-markets"
   ],
-  "author": "",
+  "author": "jstarry <justin.starry@icloud.com>",
   "license": "MIT",
   "dependencies": {
     "@polymarket/clob-client": "^4.22.6",

@@ -1,5 +1,7 @@
 ﻿# Polymarket Copy Trading Bot (TypeScript)
 
+[![GitHub](https://img.shields.io/badge/GitHub-PrinceSoni2002%2Fpolymarket--trading--tool-181717?logo=github)](https://github.com/PrinceSoni2002/polymarket-trading-tool)
+
 A TypeScript bot for monitoring a target Polymarket account and optionally mirroring its trades.
 
 ## Overview
@@ -13,8 +15,8 @@ Order execution uses Polymarket's CLOB via `@polymarket/clob-client`.
 ## Verified Target & Performance Evidence
 
 This bot has been used to monitor and mirror activity from the following profiles:
-- **My profile:** [https://polymarket.com/@Tokidoki](https://polymarket.com/@Tokidoki)
-- **Target wallet profile:** [https://polymarket.com/@sovereign2013](https://polymarket.com/@sovereign2013)
+- **My profile:**
+- **Target wallet profile:** 
 ### Trading history snapshots
 #### 1D view
 ![Copy trading history - 1D](docs/1d.jpg)
@@ -39,17 +41,24 @@ This bot has been used to monitor and mirror activity from the following profile
 - A Polygon wallet private key (only required for copy trading)
 
 ## Setup
-1. Install dependencies:
+1. Clone this repository:
+
+   ```bash
+   git clone https://github.com/PrinceSoni2002/polymarket-trading-tool.git
+   cd polymarket-trading-tool
+   ```
+
+2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Create a `.env` file:
+3. Create a `.env` file:
 
    You can base it on `.env.example` if it exists, or use the example below.
 
-3. Start in development mode:
+4. Start in development mode:
 
    ```bash
    npm run dev
