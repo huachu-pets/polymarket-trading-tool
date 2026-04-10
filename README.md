@@ -1,6 +1,6 @@
 ﻿# Polymarket Copy Trading Bot (TypeScript)
 
-[![GitHub](https://img.shields.io/badge/GitHub-os-underground%2Fpolymarket--trading--tool-181717?logo=github)](https://github.com/os-underground/polymarket-trading-tool)
+[![GitHub](https://img.shields.io/badge/GitHub-huachu-pets%2Fpolymarket--trading--tool-181717?logo=github)](https://github.com/huachu-pets/polymarket-trading-tool)
 
 A TypeScript bot for monitoring a target Polymarket account and optionally mirroring its trades.
 
@@ -44,7 +44,7 @@ This bot has been used to monitor and mirror activity from the following profile
 1. Clone this repository:
 
    ```bash
-   git clone https://github.com/os-underground/polymarket-trading-tool.git
+   git clone https://github.com/huachu-pets/polymarket-trading-tool.git
    cd polymarket-trading-tool
    ```
 
